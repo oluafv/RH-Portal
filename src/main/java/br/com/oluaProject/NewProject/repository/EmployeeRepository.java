@@ -7,5 +7,6 @@ import java.util.List;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
-    public List<Employee> findByDepartmentId(Long deptId);
+
+    List<Employee> findByDepartmentId(Long deptId);
 }
