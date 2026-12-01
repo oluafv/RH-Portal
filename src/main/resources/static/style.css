@@ -1,0 +1,151 @@
+:root {
+    --bg-page: #D3D3D3;
+    --bg-card: #FFFAFA;
+    --primary: #79afdc;
+    --primary-hover: #82B4A2;
+    --danger: #FF2C2C;
+    --text-main: #000000;
+    --text-muted: #4E545C;
+    --border-color: #D9D9D9;
+    --radius: 8px;
+    --shadow: #3B3B3B 0 2px 8px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Lato", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+}
+
+header {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+main {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+section {
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+}
+
+#stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+input {
+    padding: 8px 12px;
+    border: 1px solid;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    width: 100%;
+}
+
+input:user-invalid {
+    border-color: var(--danger);
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+select {
+    padding: 8px 12px;
+    border: 1px solid;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    width: 100%;
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+button .btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+button .btn-cancel:hover {
+    background-color: var(--danger);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+th {
+    text-align: left;
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+thead th {
+    background-color: var(--bg-card);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+tbody tr:hover {
+    background-color: #f1f5f9;
+}
