@@ -15,8 +15,12 @@ const brl = new Intl.NumberFormat('pt-BR', {
 async function fetchJson(url, options = {}) {
     const response = await fetch(url, options);
 
+    
+    
+
     if (!response.ok) {
-        throw new Error(`Erro HTTP ${response.status}`);
+        const errBody = await response.json().catch(() => null);
+        throw new Error(errBody?.message || "Erro HTTP " + response.status);
     }
 
     // DELETE retorna 204 No Content (sem corpo JSON)

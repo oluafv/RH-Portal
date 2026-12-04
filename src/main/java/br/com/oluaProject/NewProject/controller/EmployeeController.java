@@ -3,6 +3,7 @@ package br.com.oluaProject.NewProject.controller;
 
 import br.com.oluaProject.NewProject.dto.EmployeeRequest;
 import br.com.oluaProject.NewProject.dto.EmployeeResponse;
+import br.com.oluaProject.NewProject.dto.SalaryAuditLogResponse;
 import br.com.oluaProject.NewProject.service.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -51,4 +52,12 @@ public class EmployeeController {
         employeeService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/{id}/salary-history")
+    public ResponseEntity<List<SalaryAuditLogResponse>> getSalaryLog(@PathVariable Long id){
+        List<SalaryAuditLogResponse> log = employeeService.getSalaryHistory(id);
+        return ResponseEntity.ok(log);
+    }
+
+
 }

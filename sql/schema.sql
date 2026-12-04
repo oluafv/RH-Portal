@@ -54,4 +54,31 @@ EXCEPTION
 END;
 /
 
+-- Criação da tabela de auditoria e do trigger para gerar log dos salários
+CREATE SEQUENCE audit_seq
+    START WITH 1
+    INCREMENT BY 1
+    NOCACHE;
+
+CREATE TABLE salary_audit_log (
+    audit_id NUMBER PRIMARY KEY,
+    emp_id NUMBER NOT NULL REFERENCES employees(emp_id) ON DELETE CASCADE,
+    old_salary NUMBER (10, 2) NOT NULL,
+    new_salary NUMBER (10, 2) NOT NULL,
+    changed_at DATE DEFAULT SYSDATE NOT NULL
+    );
+
+CREATE OR REPLACE TRIGGER trg_audit_salary
+AFTER UPDATE OF salary ON employees
+FOR EACH ROW
+WHEN (OLD.salary <> NEW.salary)
+BEGIN
+    INSERT INTO salary_audit_log (audit_id, emp_id, old_salary, new_salary)
+    VALUES (audit_seq.NEXTVAL, :OLD.emp_id, :OLD.salary, :NEW.salary);
+END;
+/
+
+
+
+
 
