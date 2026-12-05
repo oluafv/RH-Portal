@@ -70,6 +70,7 @@ label {
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--text-main);
+    padding: 10px;
 }
 
 input {
@@ -118,6 +119,13 @@ button .btn-cancel:hover {
     background-color: var(--danger);
 }
 
+button .button-page {
+    padding: 8px;
+    color: var(--primary);
+    align-self: center;
+    
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -149,3 +157,5 @@ thead th {
 tbody tr:hover {
     background-color: #f1f5f9;
 }
+
+

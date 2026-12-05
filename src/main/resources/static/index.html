@@ -69,6 +69,7 @@
         <section id="table-selection">
             <h2>Funcionários</h2>
             <label for="filter-dept">Filtrar por departamento:</label>
+            <input type="search" id="search-input" placeholder="Buscar por nome ou email">
             <select id="filter-dept">
                 <option value="">Todos</option>
             </select>
@@ -86,9 +87,10 @@
                     </thead>
                     <tbody id="emp-body"></tbody> <!-- JS preenche as linhas aqui-->
                 </table>
+                <button type="button" id="btn-prev" class="button-page">Anterior</button>
+                <span id="page-info">Página 1 de 1</span>
+                <button type="button" id="btn-next" class="button-page">Próxima</button>
             </div>
-
-
         </section>
 
 

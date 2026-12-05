@@ -13,6 +13,8 @@ import br.com.oluaProject.NewProject.repository.DepartmentRepository;
 import br.com.oluaProject.NewProject.repository.EmployeeRepository;
 import br.com.oluaProject.NewProject.repository.SalaryAuditLogRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,19 +34,10 @@ public class EmployeeService {
 
 
     @Transactional(readOnly = true)
-    public List<EmployeeResponse> findAll(Long deptId) {
-        List<Employee> listaEmployee;
-        if (deptId != null) {
-            listaEmployee = employeeRepository.findByDepartmentId(deptId);
-
-        } else {
-            listaEmployee = employeeRepository.findAll();
-
-        }
-        return listaEmployee
-                .stream()
-                .map(EmployeeResponse::toResponse)
-                .toList();
+    public Page<EmployeeResponse> findAll(Long deptId, String search, Pageable pageable) {
+        String normalizedSearch = (search == null || search.isBlank()) ? null : search.trim();
+        return employeeRepository.searchEmployees(deptId, normalizedSearch, pageable)
+                .map(EmployeeResponse::toResponse);
     }
 
     @Transactional(readOnly = true)

@@ -4,6 +4,13 @@ const empForm = document.getElementById('emp-form')
 const deptSelect = document.getElementById('deptId')
 const filterDept = document.getElementById('filter-dept')
 const statsContainer = document.getElementById('stats-container');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const pageInfo = document.getElementById('page-info');
+
+let searchTimer;
+let currentPage = 0;
+let currentSearch = '';
 
 const brl = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -15,8 +22,8 @@ const brl = new Intl.NumberFormat('pt-BR', {
 async function fetchJson(url, options = {}) {
     const response = await fetch(url, options);
 
-    
-    
+
+
 
     if (!response.ok) {
         const errBody = await response.json().catch(() => null);
@@ -54,6 +61,7 @@ async function loadDepartments() {
 }
 
 filterDept.addEventListener('change', () => {
+    currentPage = 0;
     loadEmployees(filterDept.value);
 })
 
@@ -89,28 +97,37 @@ async function loadStats() {
 // Formulario de reajuste
 document.getElementById('raise-form').addEventListener('submit', async (event) => {
     try {
-    event.preventDefault();
+        event.preventDefault();
 
-    const deptId = document.getElementById('raise-dept').value;
-    const percent = Number(document.getElementById('raise-percent').value);
+        const deptId = document.getElementById('raise-dept').value;
+        const percent = Number(document.getElementById('raise-percent').value);
 
-    await fetchJson(`/api/departments/${deptId}/raise`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({percent})
-    });
+        await fetchJson(`/api/departments/${deptId}/raise`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ percent })
+        });
 
-    event.target.reset();
-    await loadStats();
-    await loadEmployees(filterDept.value);
+        event.target.reset();
+        await loadStats();
+        await loadEmployees(filterDept.value);
     } catch (err) {
-    alert(err.message)}
+        alert(err.message)
+    }
 })
 
 // Função para carregar os funcionários, calcular .reduce() e montar a tabela com textContent
 async function loadEmployees(deptId = '') {
-    const url = deptId ? `/api/employees?deptId=${deptId}` : '/api/employees';
-    const employees = await fetchJson(url);
+    const params = new URLSearchParams({ page: currentPage, size: 5 });
+    if (filterDept.value) params.append('deptId', filterDept.value);
+    if (currentSearch) params.append('search', currentSearch);
+    const pageData = await fetchJson(`/api/employees?${params.toString()}`);
+
+    const employees = pageData.content;
+
+    pageInfo.textContent = `Página ${pageData.number + 1} de ${pageData.totalPages ||  1}`;
+    btnPrev.disabled = pageData.first;
+    btnNext.disabled = pageData.last;
 
     // Atualiza contadores do <header> usando .reduce()
     document.getElementById('total-employees').textContent = employees.length;
@@ -149,11 +166,25 @@ async function loadEmployees(deptId = '') {
     })
 }
 
+// eventListener dos botoes de paginacao
+
+btnPrev.addEventListener('click', () => {
+    if(currentPage > 0) {
+        currentPage--;
+        loadEmployees();
+    } 
+});
+
+btnNext.addEventListener('click', () => {
+    currentPage++;
+    loadEmployees();
+})
+
 
 // Envio do formulário POST / PUT
 empForm.addEventListener('submit', async (event) => {
     try {
-    event.preventDefault(); // impede a pagina de recarregar
+        event.preventDefault(); // impede a pagina de recarregar
 
         const id = document.getElementById('emp-id').value;
         const payload = {
@@ -177,10 +208,24 @@ empForm.addEventListener('submit', async (event) => {
         await loadEmployees(filterDept.value)
         await loadStats();
     } catch (err) {
-        alert(err.message)}
+        alert(err.message)
+    }
 
 
 })
+
+// Deload do formulario de pesquisa de funcionarios
+
+document.getElementById("search-input").addEventListener('input', async (event) => {
+    clearTimeout(searchTimer);
+    const searchInput = document.getElementById('search-input');
+    currentSearch = searchInput.value.trim();
+    searchTimer = setTimeout(() => {
+        currentPage = 0;
+        loadEmployees();
+    }, 300)
+})
+
 
 
 

@@ -7,6 +7,9 @@ import br.com.oluaProject.NewProject.dto.SalaryAuditLogResponse;
 import br.com.oluaProject.NewProject.service.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,9 +25,9 @@ public class EmployeeController {
     private final EmployeeService employeeService;
 
     @GetMapping
-    public ResponseEntity<List<EmployeeResponse>> listAll(@RequestParam(required = false) Long deptId) {
+    public ResponseEntity<Page<EmployeeResponse>> listAll(@RequestParam(required = false) Long deptId, @RequestParam(required = false) String search, @PageableDefault(size = 5, sort = "id") Pageable pageable) {
 
-        List<EmployeeResponse> response = employeeService.findAll(deptId);
+        Page<EmployeeResponse> response = employeeService.findAll(deptId, search, pageable);
         return ResponseEntity.ok(response);
     }
 
