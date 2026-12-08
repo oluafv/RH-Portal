@@ -1,3 +1,7 @@
+[hidden] {
+    display: none !important;
+}
+
 :root {
     --bg-page: #D3D3D3;
     --bg-card: #FFFAFA;

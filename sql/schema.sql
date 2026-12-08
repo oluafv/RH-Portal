@@ -78,6 +78,20 @@ BEGIN
 END;
 /
 
+-- Criação da tabela de user e da sequência user_seq
+
+CREATE SEQUENCE user_seq
+    START WITH 1
+    INCREMENT BY 1
+    NOCACHE;
+
+CREATE TABLE users (
+    user_id NUMBER PRIMARY KEY,
+    username VARCHAR2(100) NOT NULL UNIQUE,
+    password VARCHAR2(255) NOT NULL,
+    role VARCHAR2(30) NOT NULL
+);
+
 
 
 

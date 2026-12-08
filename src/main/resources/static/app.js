@@ -20,9 +20,30 @@ const brl = new Intl.NumberFormat('pt-BR', {
 
 // Função para retornar status code ou erro
 async function fetchJson(url, options = {}) {
-    const response = await fetch(url, options);
+
+    const token = localStorage.getItem('jwt-token');
+    const headers = { ...(options.headers || {}) };
 
 
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    };
+
+    const response = await fetch(url, { ...options, headers });
+
+    if (response.status === 401) {
+        localStorage.clear();
+        showLogin();
+        throw new Error('Sessão expirada. Faça login novamente. ')
+    }
+
+    if (response.status === 403) {
+        if (url === '/api/auth/login') {
+            throw new Error('Usuário ou senha inválidos.')
+        }
+
+        throw new Error('Acesso negado: apenas ADMIN pode realizar essa ação.')
+    }
 
 
     if (!response.ok) {
@@ -125,7 +146,7 @@ async function loadEmployees(deptId = '') {
 
     const employees = pageData.content;
 
-    pageInfo.textContent = `Página ${pageData.number + 1} de ${pageData.totalPages ||  1}`;
+    pageInfo.textContent = `Página ${pageData.number + 1} de ${pageData.totalPages || 1}`;
     btnPrev.disabled = pageData.first;
     btnNext.disabled = pageData.last;
 
@@ -169,10 +190,10 @@ async function loadEmployees(deptId = '') {
 // eventListener dos botoes de paginacao
 
 btnPrev.addEventListener('click', () => {
-    if(currentPage > 0) {
+    if (currentPage > 0) {
         currentPage--;
         loadEmployees();
-    } 
+    }
 });
 
 btnNext.addEventListener('click', () => {
@@ -227,6 +248,37 @@ document.getElementById("search-input").addEventListener('input', async (event) 
 })
 
 
+// Carregar o login-form e logout
+document.getElementById('login-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const username = document.getElementById('user-input').value.trim();
+    const password = document.getElementById('password-input').value;
+
+    try {
+        const data = await fetchJson('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+
+        localStorage.setItem('jwt-token', data.token);
+        localStorage.setItem('jwt_user', data.username);
+        localStorage.setItem('jwt_role', data.role);
+
+        event.target.reset();
+        showApp();
+    } catch (err) {
+        alert(err.message);
+    }
+});
+
+document.getElementById('btn-logout').addEventListener('click', () => {
+    localStorage.clear();
+    showLogin();
+})
+
+
 
 
 
@@ -234,27 +286,56 @@ document.getElementById("search-input").addEventListener('input', async (event) 
 // Delegação de eventos na tabela + Inicialização
 
 empBody.addEventListener('click', async (event) => {
-    const { action, id } = event.target.dataset;
-    if (!action || !id) return; // clicou fora de um botao 
+    try {
+        const { action, id } = event.target.dataset;
+        if (!action || !id) return; // clicou fora de um botao 
 
-    if (action === 'delete') {
-        await fetchJson(`/api/employees/${id}`, { method: 'DELETE' });
-        await loadEmployees(filterDept.value);
-        await loadStats();
-    }
+        if (action === 'delete') {
+            await fetchJson(`/api/employees/${id}`, { method: 'DELETE' });
+            await loadEmployees(filterDept.value);
+            await loadStats();
+        }
 
-    if (action === 'edit') {
-        const emp = await fetchJson(`/api/employees/${id}`);
-        document.getElementById('emp-id').value = emp.id;
-        document.getElementById('fullName').value = emp.fullName;
-        document.getElementById('email').value = emp.email;
-        document.getElementById('salary').value = emp.salary;
-        document.getElementById('deptId').value = emp.deptId;
+        if (action === 'edit') {
+            const emp = await fetchJson(`/api/employees/${id}`);
+            document.getElementById('emp-id').value = emp.id;
+            document.getElementById('fullName').value = emp.fullName;
+            document.getElementById('email').value = emp.email;
+            document.getElementById('salary').value = emp.salary;
+            document.getElementById('deptId').value = emp.deptId;
+        }
+
+    } catch (err) {
+        alert(err.message)
     }
 });
 
-loadDepartments();
-loadStats();
-loadEmployees();
+function showLogin() {
+    document.getElementById('login-section').hidden = false;
+    document.getElementById('app-content').hidden = true;
+    document.getElementById('btn-logout').hidden = true;
+    document.getElementById('user-badge').textContent = '';
+}
+
+function showApp() {
+    document.getElementById('login-section').hidden = true;
+    document.getElementById('app-content').hidden = false;
+    document.getElementById('btn-logout').hidden = false;
+
+    const user = localStorage.getItem('jwt_user');
+    const role = localStorage.getItem('jwt_role');
+    document.getElementById('user-badge').textContent = `${user} (${role})`;
+
+    loadDepartments();
+    loadStats();
+    loadEmployees();
+}
+
+if (localStorage.getItem('jwt-token')) {
+    showApp();
+} else {
+    showLogin();
+}
+
 
 

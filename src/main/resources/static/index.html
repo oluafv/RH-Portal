@@ -16,6 +16,17 @@
 <body>
 
     <header>
+        <span id="user-badge"></span>
+        <button id="btn-logout" type="button" hidden>Sair</button>
+        <section id="login-section">
+            <form id="login-form">
+                <label id="user-label">Username</label>
+                <input type="text" id="user-input">
+                <label id="password-label">Password</label>
+                <input type="password" id="password-input">
+                <button id="btn-login" type="submit">Entrar</button>
+            </form>
+        </section>
         <h1>Portal de RH - EMS Oracle</h1>
         <div>
             <span>Funcionários: <strong id="total-employees">0</strong></span>
@@ -23,7 +34,7 @@
         </div>
     </header>
 
-    <main>
+    <main id="app-content" hidden>
 
         <!-- SEÇÃO 1: Estatísticas (GET) + Reajuste PL/SQL (POST) -->
         <section id="stats-collection">
