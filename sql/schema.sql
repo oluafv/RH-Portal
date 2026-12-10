@@ -92,7 +92,22 @@ CREATE TABLE users (
     role VARCHAR2(30) NOT NULL
 );
 
+-- Adicionando table leave_requests e criando sequence leave_requests_seq
 
+CREATE SEQUENCE leave_seq
+    START WITH 1
+    INCREMENT BY 1
+    NOCACHE;
 
+CREATE TABLE leave_requests (
+    leave_id NUMBER PRIMARY KEY,
+    emp_id NUMBER NOT NULL REFERENCES employees(emp_id) ON DELETE CASCADE,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    reason VARCHAR2(255) NOT NULL,
+    status VARCHAR2 (20) DEFAULT 'PENDING' NOT NULL CONSTRAINT check_status CHECK(status IN('PENDING', 'APPROVED', 'REJECTED'))
+    );
 
+ALTER TABLE leave_requests
+ADD CONSTRAINT ck_end_date CHECK(end_date >= start_date);
 

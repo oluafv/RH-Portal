@@ -15,7 +15,6 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         ApiErrorResponse body = new ApiErrorResponse(
@@ -54,6 +53,18 @@ public class GlobalExceptionHandler {
                 "Erro de validação nos campos",
                 LocalDateTime.now(),
                 fieldErrors
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<ApiErrorResponse> exceptionValidation(BusinessRuleException ex) {
+        ApiErrorResponse body = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(), // 400
+                "Bad Request",
+                ex.getMessage(),
+                LocalDateTime.now(),
+                null
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
