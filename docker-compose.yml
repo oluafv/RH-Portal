@@ -1,0 +1,14 @@
+services:
+  ems-app:
+    build: .
+    container_name: ems-oracle-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: ${DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: oracle.jdbc.OracleDriver
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: 7200000
