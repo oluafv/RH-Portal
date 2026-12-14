@@ -11,6 +11,8 @@ const pageInfo = document.getElementById('page-info');
 let searchTimer;
 let currentPage = 0;
 let currentSearch = '';
+let leavePage = 0;
+let leaveStatus = '';
 
 const brl = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -226,7 +228,8 @@ empForm.addEventListener('submit', async (event) => {
 
         empForm.reset();
         document.getElementById('emp-id').value = '';
-        await loadEmployees(filterDept.value)
+        await loadEmployees(filterDept.value);
+        await loadEmployeeSelect();
         await loadStats();
     } catch (err) {
         alert(err.message)
@@ -278,12 +281,170 @@ document.getElementById('btn-logout').addEventListener('click', () => {
     showLogin();
 })
 
+// ==========================================
+// MÓDULO DE SOLICITAÇÕES DE FÉRIAS / FOLGAS
+// ==========================================
+const leaveBody = document.getElementById('leave-body');
+const leaveForm = document.getElementById('leave-form');
+const leaveStatusSelect = document.getElementById('select-emp-status');
+const leavePrev = document.getElementById('leave-prev');
+const leaveNext = document.getElementById('leave-next');
+const leaveBadge = document.getElementById('leave-badge');
+const dateBegin = document.getElementById('input-date-begin');
+const dateEnd = document.getElementById('input-date-end');
 
+function formatBrDate(isoDate) {
+    return isoDate ? isoDate.split('-').reverse().join('/') : '';
+}
 
+// Validação no navegador: impede data final anterior à inicial
+dateBegin.addEventListener('change', () => {
+    dateEnd.min = dateBegin.value;
+    if (dateEnd.value && dateEnd.value < dateBegin.value) {
+        dateEnd.value = dateBegin.value;
+    }
+});
 
+// Preenche o dropdown de funcionários do formulário de férias
+async function loadEmployeeSelect() {
+    const pageData = await fetchJson('/api/employees?size=100');
+    const employees = pageData.content;
 
+    const selectEmp = document.getElementById('select-emp');
+    selectEmp.innerHTML = '';
 
-// Delegação de eventos na tabela + Inicialização
+    employees.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = emp.fullName;
+        selectEmp.appendChild(opt);
+    });
+}
+
+// Carrega a tabela paginada de solicitações de férias
+async function loadLeaves() {
+    const params = new URLSearchParams({ page: leavePage, size: 5 });
+    if (leaveStatus) params.append('status', leaveStatus);
+
+    const pageData = await fetchJson(`/api/leaves?${params.toString()}`);
+    const leaves = pageData.content;
+
+    leaveBadge.textContent = `Página ${pageData.number + 1} de ${pageData.totalPages || 1}`;
+    leavePrev.disabled = pageData.first;
+    leaveNext.disabled = pageData.last;
+
+    leaveBody.innerHTML = '';
+
+    if (leaves.length === 0) {
+        const trEmpty = document.createElement('tr');
+        const tdEmpty = document.createElement('td');
+        tdEmpty.colSpan = 6;
+        tdEmpty.textContent = 'Nenhuma solicitação encontrada.';
+        trEmpty.appendChild(tdEmpty);
+        leaveBody.appendChild(trEmpty);
+        return;
+    }
+
+    const isAdmin = localStorage.getItem('jwt_role') === 'ROLE_ADMIN';
+
+    leaves.forEach(leave => {
+        const tr = document.createElement('tr');
+
+        const tdEmp = document.createElement('td');
+        tdEmp.textContent = leave.employeeName;
+
+        const tdStart = document.createElement('td');
+        tdStart.textContent = formatBrDate(leave.startDate);
+
+        const tdEnd = document.createElement('td');
+        tdEnd.textContent = formatBrDate(leave.endDate);
+
+        const tdReason = document.createElement('td');
+        tdReason.textContent = leave.reason;
+
+        const tdStatus = document.createElement('td');
+        tdStatus.textContent = leave.status;
+        tdStatus.classList.add(`status-${leave.status.toLowerCase()}`);
+
+        const tdActions = document.createElement('td');
+        if (leave.status === 'PENDING' && isAdmin) {
+            tdActions.innerHTML = `
+                <button type="button" data-action="approve" data-id="${leave.id}">Aprovar</button>
+                <button type="button" data-action="reject" data-id="${leave.id}">Rejeitar</button>
+            `;
+        }
+
+        tr.append(tdEmp, tdStart, tdEnd, tdReason, tdStatus, tdActions);
+        leaveBody.appendChild(tr);
+    });
+}
+
+// Envio de nova solicitação de férias (POST /api/leaves)
+leaveForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+        const payload = {
+            empId: Number(document.getElementById('select-emp').value),
+            startDate: dateBegin.value,
+            endDate: dateEnd.value,
+            reason: document.getElementById('textarea-reason').value.trim()
+        };
+
+        await fetchJson('/api/leaves', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        leaveForm.reset();
+        dateEnd.min = '';
+        leavePage = 0;
+        await loadLeaves();
+    } catch (err) {
+        alert(err.message);
+    }
+});
+
+// Filtro por status e paginação da tabela de férias
+leaveStatusSelect.addEventListener('change', () => {
+    leaveStatus = leaveStatusSelect.value;
+    leavePage = 0;
+    loadLeaves();
+});
+
+leavePrev.addEventListener('click', () => {
+    if (leavePage > 0) {
+        leavePage--;
+        loadLeaves();
+    }
+});
+
+leaveNext.addEventListener('click', () => {
+    leavePage++;
+    loadLeaves();
+});
+
+// Event Delegation: Aprovar / Rejeitar solicitação (PATCH /api/leaves/{id}/status)
+leaveBody.addEventListener('click', async (event) => {
+    try {
+        const { action, id } = event.target.dataset;
+        if (!action || !id) return;
+
+        if (action === 'approve' || action === 'reject') {
+            const status = action === 'approve' ? 'APPROVED' : 'REJECTED';
+            await fetchJson(`/api/leaves/${id}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            await loadLeaves();
+        }
+    } catch (err) {
+        alert(err.message);
+    }
+});
+
+// Delegação de eventos na tabela de funcionários + Inicialização
 
 empBody.addEventListener('click', async (event) => {
     try {
@@ -293,6 +454,8 @@ empBody.addEventListener('click', async (event) => {
         if (action === 'delete') {
             await fetchJson(`/api/employees/${id}`, { method: 'DELETE' });
             await loadEmployees(filterDept.value);
+            await loadEmployeeSelect();
+            await loadLeaves();
             await loadStats();
         }
 
@@ -329,6 +492,8 @@ function showApp() {
     loadDepartments();
     loadStats();
     loadEmployees();
+    loadEmployeeSelect();
+    loadLeaves();
 }
 
 if (localStorage.getItem('jwt-token')) {

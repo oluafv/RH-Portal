@@ -104,12 +104,52 @@
             </div>
         </section>
 
+        <!-- SEÇÃO 4: Solicitações de Férias / Licenças -->
+        <section id="leave-section">
+            <h2>Solicitações de Férias / Folgas</h2>
+            <form id="leave-form">
+                <label for="select-emp">Funcionário:</label>
+                <select id="select-emp" required></select>
 
+                <label for="input-date-begin">Data Inicial:</label>
+                <input type="date" name="startDate" id="input-date-begin" required>
 
+                <label for="input-date-end">Data Final:</label>
+                <input type="date" name="endDate" id="input-date-end" required>
 
+                <label for="textarea-reason">Motivo:</label>
+                <textarea id="textarea-reason" rows="2" placeholder="Descreva o motivo das férias ou licença..." required></textarea>
 
+                <button class="btn-primary" type="submit">Solicitar</button>
+            </form>
 
+            <label for="select-emp-status">Filtrar por status:</label>
+            <select id="select-emp-status">
+                <option value="">Todos</option>
+                <option value="PENDING">Pendente</option>
+                <option value="APPROVED">Aprovado</option>
+                <option value="REJECTED">Rejeitado</option>
+            </select>
 
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Início</th>
+                            <th>Fim</th>
+                            <th>Motivo</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leave-body"></tbody>
+                </table>
+                <button type="button" id="leave-prev" class="button-page">Anterior</button>
+                <span id="leave-badge">Página 1 de 1</span>
+                <button type="button" id="leave-next" class="button-page">Próxima</button>
+            </div>
+        </section>
     </main>
 
 

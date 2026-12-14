@@ -15,6 +15,19 @@
     --shadow: #3B3B3B 0 2px 8px;
 }
 
+.status-pending { color: #b45309; font-weight: 700; }
+.status-approved { color: #15803d; font-weight: 700; }
+.status-rejected { color: #dc2626; font-weight: 700; }
+
+textarea {
+    padding: 8px 12px;
+    border: 1px solid;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 1rem;
+    width: 100%;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -116,14 +129,14 @@ button {
     transition: all 0.2s;
 }
 
-button .btn-primary:hover {
+button.btn-primary:hover {
     background-color: var(--primary-hover);
 }
-button .btn-cancel:hover {
+button.btn-cancel:hover {
     background-color: var(--danger);
 }
 
-button .button-page {
+button.button-page {
     padding: 8px;
     color: var(--primary);
     align-self: center;

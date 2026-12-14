@@ -46,7 +46,6 @@ public class EmployeeService {
                 .orElseThrow(() -> new
                         ResourceNotFoundException("Funcionário não encontrado."));
         return toResponse(employee);
-
     }
 
     @Transactional
